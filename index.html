@@ -122,7 +122,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowr
 /* 뜯어낸 종이 뒷면 = 당첨 확인권 */
 .sf{position:absolute;inset:0;background:#fbfaf6;color:#2a2733;display:flex;flex-direction:column;overflow:hidden}
 .sf.mir{transform:scaleX(-1)}
-#flap .sf.mir{display:none}
+#flap .sf.mir .lb,#flap .sf.mir .cg{filter:blur(7px)}
 #slip>*{transition:none}
 @keyframes tada{
   0%{transform:translate(var(--sx),var(--sy)) scale(var(--sc)) rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.8,.4)}
@@ -155,6 +155,11 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowr
 @keyframes burstOut{0%{opacity:1;transform:scale(.15) rotate(0)}100%{opacity:0;transform:scale(1.25) rotate(12deg)}}
 #big.gone{background:none;box-shadow:none}
 #big.gone #perf,#big.gone .face,#big.gone #cast,#big.gone #cover{opacity:0}
+.sf .sfb{flex:none;height:20%;background:#1f8fa6;color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:3px;font-size:min(2.2vw,2.8vh)}
+.sf .sfm{flex:1;display:flex;align-items:center;justify-content:center;gap:4%;min-height:0}
+.sf .lb{font-size:min(12vw,15vh);font-weight:900;color:var(--c);line-height:1;letter-spacing:-2px;white-space:nowrap}
+.sf .cg{font-size:min(3.2vw,4vh);font-weight:800;color:var(--c);opacity:.8;white-space:nowrap}
+.sf .sfe{flex:none;height:17%;background:#1f8fa6;color:#fff;display:grid;place-items:center;font-weight:700;font-size:min(2vw,2.6vh);padding:0 4%;white-space:nowrap;overflow:hidden}
 #slip{display:none;z-index:3}
 #slip.on{display:flex;animation:tada .78s both}
 @keyframes flip{0%{transform:perspective(900px) rotateY(180deg) scale(.6) translateY(-30%);opacity:0}40%{opacity:1}100%{transform:perspective(900px) rotateY(0) scale(1)}}
@@ -162,7 +167,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowr
 #cast i,#flapShade{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
 #cast i{background:linear-gradient(#00000070,transparent)}
 #flapWrap{position:absolute;inset:0;pointer-events:none;display:none;filter:drop-shadow(0 8px 16px #000b)}
-#flap{position:absolute;inset:0;transform-origin:0 0;background:linear-gradient(135deg,#fdfcf8,#ebe7dc)}
+#flap{position:absolute;inset:0;transform-origin:0 0;background:#fbfaf6}
 #flapShade{background:linear-gradient(#00000066 0%,#ffffff99 18%,#ffffff00 55%)}
 #closeDraw{position:absolute;top:calc(var(--sat) + 16px);right:calc(var(--sar) + 18px)}
 
@@ -266,14 +271,15 @@ input:focus{border-color:var(--accent)}
   <div id="burst"></div>
   <div id="roll"><div id="spot"></div><div id="mini"><span id="mNo"></span></div>
     <svg id="cat" viewBox="0 0 400 360" aria-hidden="true">
-      <g id="catTail"><path d="M285 300q62-8 56-74" stroke="#f7b955" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M338 250l10-2M334 272l12 2" stroke="#e0913a" stroke-width="7" stroke-linecap="round"/></g>
-      <ellipse cx="200" cy="262" rx="92" ry="78" fill="#f7b955"/><ellipse cx="200" cy="276" rx="56" ry="52" fill="#fff3dd"/>
+      <defs><clipPath id="cb"><ellipse cx="200" cy="262" rx="92" ry="78"/></clipPath><clipPath id="ch"><ellipse cx="200" cy="125" rx="88" ry="74"/></clipPath></defs>
+      <g id="catTail"><path d="M285 300q62-8 56-74" stroke="#3a3232" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M342 240l-1-14" stroke="#f2a03d" stroke-width="22" stroke-linecap="round"/></g>
+      <ellipse cx="200" cy="262" rx="92" ry="78" fill="#fffaf2"/><g clip-path="url(#cb)"><circle cx="118" cy="232" r="46" fill="#f2a03d"/><circle cx="286" cy="296" r="44" fill="#3a3232"/></g>
       <g id="catHead">
-        <path d="M128 92L138 30 188 70Z" fill="#f7b955"/><path d="M143 78l3-30 24 20Z" fill="#ffb3c1"/>
-        <path d="M272 92L262 30 212 70Z" fill="#f7b955"/><path d="M257 78l-3-30-24 20Z" fill="#ffb3c1"/>
-        <ellipse cx="200" cy="125" rx="88" ry="74" fill="#f7b955"/>
-        <path d="M200 54v22M180 58l4 18M220 58l-4 18" stroke="#e0913a" stroke-width="8" stroke-linecap="round"/>
-        <ellipse cx="200" cy="152" rx="36" ry="25" fill="#fff3dd"/>
+        <path d="M128 92L138 30 188 70Z" fill="#f2a03d"/><path d="M143 78l3-30 24 20Z" fill="#ffb3c1"/>
+        <path d="M272 92L262 30 212 70Z" fill="#3a3232"/><path d="M257 78l-3-30-24 20Z" fill="#ffb3c1"/>
+        <ellipse cx="200" cy="125" rx="88" ry="74" fill="#fffaf2"/>
+        <g clip-path="url(#ch)"><circle cx="130" cy="72" r="58" fill="#f2a03d"/><circle cx="274" cy="64" r="52" fill="#3a3232"/></g>
+        <ellipse cx="200" cy="152" rx="36" ry="25" fill="#ffffff"/>
         <ellipse cx="138" cy="152" rx="13" ry="8" fill="#ff9fb0" opacity=".65"/><ellipse cx="262" cy="152" rx="13" ry="8" fill="#ff9fb0" opacity=".65"/>
         <g class="eA"><circle cx="165" cy="122" r="12" fill="#3b2a20"/><circle cx="235" cy="122" r="12" fill="#3b2a20"/><circle cx="169" cy="117" r="4.5" fill="#fff"/><circle cx="239" cy="117" r="4.5" fill="#fff"/>
           <path d="M146 98l32 9M254 98l-32 9" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/></g>
@@ -288,9 +294,9 @@ input:focus{border-color:var(--accent)}
         <rect x="104" y="326" width="192" height="14" rx="7" fill="#f2c14e"/>
         <ellipse cx="200" cy="268" rx="96" ry="22" fill="#f2c14e"/><ellipse cx="200" cy="266" rx="88" ry="17" fill="#fffdf5"/>
       </g>
-      <path d="M128 215q-16 14-3 30M272 215q16 14 3 30" stroke="#eda640" stroke-width="24" fill="none" stroke-linecap="round"/>
-      <g id="stL"><path d="M125 245L185 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="185" cy="262" r="8" fill="#f0c592"/><circle cx="125" cy="245" r="15" fill="#eda640"/></g>
-      <g id="stR"><path d="M275 245L215 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="215" cy="262" r="8" fill="#f0c592"/><circle cx="275" cy="245" r="15" fill="#eda640"/></g>
+      <path d="M128 215q-16 14-3 30M272 215q16 14 3 30" stroke="#efe6d8" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <g id="stL"><path d="M125 245L185 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="185" cy="262" r="8" fill="#f0c592"/><circle cx="125" cy="245" r="15" fill="#efe6d8"/></g>
+      <g id="stR"><path d="M275 245L215 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="215" cy="262" r="8" fill="#f0c592"/><circle cx="275" cy="245" r="15" fill="#efe6d8"/></g>
     </svg>
   </div>
   <button class="ibtn" id="closeDraw" aria-label="닫기">✕</button>
