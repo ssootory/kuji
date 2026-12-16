@@ -122,25 +122,47 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowr
 /* 뜯어낸 종이 뒷면 = 당첨 확인권 */
 .sf{position:absolute;inset:0;background:#fbfaf6;color:#2a2733;display:flex;flex-direction:column;overflow:hidden}
 .sf.mir{transform:scaleX(-1)}
-.sf.mir>*,#slip.blur>*{filter:blur(20px) grayscale(1)}
-#slip>*{transition:filter .18s}
-#slip.blur{animation:flip .65s cubic-bezier(.2,1.3,.4,1),rumble .09s .65s linear infinite}
-@keyframes rumble{0%{transform:translate(-3px,2px) rotate(-.6deg)}50%{transform:translate(3px,-2px) rotate(.6deg)}100%{transform:translate(-2px,-3px) rotate(-.3deg)}}
-#hint.roll{font-size:34px;animation:pulseT .18s ease-in-out infinite alternate}
-@keyframes pulseT{to{transform:scale(1.08)}}
-.sf .sfb{flex:none;height:20%;background:#1f8fa6;color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:3px;font-size:min(2.2vw,2.8vh)}
-.sf .sfm{flex:1;display:flex;align-items:center;justify-content:center;gap:4%;min-height:0}
-.sf .lb{font-size:min(12vw,15vh);font-weight:900;color:var(--c);line-height:1;letter-spacing:-2px;white-space:nowrap}
-.sf .cg{font-size:min(3.2vw,4vh);font-weight:800;color:var(--c);opacity:.8;white-space:nowrap}
-.sf .sfe{flex:none;height:17%;background:#1f8fa6;color:#fff;display:grid;place-items:center;font-weight:700;font-size:min(2vw,2.6vh);padding:0 4%;white-space:nowrap;overflow:hidden}
+#flap .sf.mir{display:none}
+#slip>*{transition:none}
+@keyframes tada{
+  0%{transform:translate(var(--sx),var(--sy)) scale(var(--sc)) rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.8,.4)}
+  16%{transform:translate(var(--sx),calc(var(--sy) + 14px)) scale(calc(var(--sc)*.72)) rotate(-14deg);animation-timing-function:cubic-bezier(.1,.9,.2,1)}
+  58%{transform:translate(0,0) scale(1.2) rotate(3deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  78%{transform:scale(.96) rotate(-1deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  100%{transform:none}}
+/* 드럼롤 무대 */
+#roll{position:absolute;inset:0;display:none;pointer-events:none;z-index:1;overflow:hidden}
+#roll.on{display:block}
+#spot{position:absolute;left:50%;bottom:-34vh;width:120vh;height:120vh;margin-left:-60vh;border-radius:50%;background:radial-gradient(closest-side,#ffffff30,#ffffff00);animation:spotIn .5s ease-out backwards}
+@keyframes spotIn{from{opacity:0;transform:scale(.4)}}
+#cat{--w:min(58vh,60vw);position:absolute;left:50%;bottom:calc(var(--sab) + 2vh);width:var(--w);margin-left:calc(var(--w)/-2);overflow:visible;
+  animation:catIn .5s cubic-bezier(.2,1.5,.4,1) backwards;transition:transform .4s cubic-bezier(.6,-.4,.7,.3)}
+@keyframes catIn{from{transform:translateY(115%)}}
+#cat.happy{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{35%{transform:translateY(-10%) rotate(-3deg)}}
+#cat.bye{transform:translateY(125%)}
+#cat .eB{display:none}#cat.happy .eA{display:none}#cat.happy .eB{display:inline}
+#mini{--w:min(22vh,24vw);position:absolute;left:50%;top:23vh;width:var(--w);aspect-ratio:3/2;margin-left:calc(var(--w)/-2);border-radius:10px;overflow:hidden;
+  background:var(--tk);box-shadow:0 10px 24px #0008;display:grid;place-items:center;color:var(--tk-text);font-weight:900;font-size:calc(var(--w)*.2);
+  animation:miniIn .55s cubic-bezier(.2,1.5,.4,1) backwards}
+#mini span{margin-top:14%}
+#mini::before{content:"";position:absolute;left:0;right:0;top:0;height:24%;background:var(--tk-band);border-bottom:2px dashed var(--tk-dash)}
+@keyframes miniIn{from{transform:translateY(-70vh) rotate(-40deg)}}
+#burst{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(#fff 0 1.1deg,transparent 1.1deg 8deg);
+  -webkit-mask:radial-gradient(circle,transparent 12%,#000 20%,#000 34%,transparent 46%);mask:radial-gradient(circle,transparent 12%,#000 20%,#000 34%,transparent 46%)}
+#burst.go{animation:burstOut .6s cubic-bezier(.1,.8,.2,1)}
+@keyframes burstOut{0%{opacity:1;transform:scale(.15) rotate(0)}100%{opacity:0;transform:scale(1.25) rotate(12deg)}}
+#big.gone{background:none;box-shadow:none}
+#big.gone #perf,#big.gone .face,#big.gone #cast,#big.gone #cover{opacity:0}
 #slip{display:none;z-index:3}
-#slip.on{display:flex;animation:flip .65s cubic-bezier(.2,1.3,.4,1)}
+#slip.on{display:flex;animation:tada .78s both}
 @keyframes flip{0%{transform:perspective(900px) rotateY(180deg) scale(.6) translateY(-30%);opacity:0}40%{opacity:1}100%{transform:perspective(900px) rotateY(0) scale(1)}}
 #cast{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
 #cast i,#flapShade{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
 #cast i{background:linear-gradient(#00000070,transparent)}
 #flapWrap{position:absolute;inset:0;pointer-events:none;display:none;filter:drop-shadow(0 8px 16px #000b)}
-#flap{position:absolute;inset:0;transform-origin:0 0;background:#fbfaf6}
+#flap{position:absolute;inset:0;transform-origin:0 0;background:linear-gradient(135deg,#fdfcf8,#ebe7dc)}
 #flapShade{background:linear-gradient(#00000066 0%,#ffffff99 18%,#ffffff00 55%)}
 #closeDraw{position:absolute;top:calc(var(--sat) + 16px);right:calc(var(--sar) + 18px)}
 
@@ -207,9 +229,9 @@ input:focus{border-color:var(--accent)}
 #rays.top{opacity:.6;animation-duration:8s}
 @keyframes spin{to{transform:rotate(360deg)}}
 #peel,#result{position:relative;z-index:1}
-#big.glow #slip{animation:flip .65s cubic-bezier(.2,1.3,.4,1),glow 1s .65s ease-in-out infinite alternate}
+#big.glow #slip{animation:tada .78s both,glow 1s .78s ease-in-out infinite alternate}
 @keyframes glow{from{box-shadow:0 0 0 5px var(--c),0 0 30px var(--c)}to{box-shadow:0 0 0 5px var(--c),0 0 110px 24px var(--c)}}
-#big.glow #slip .lb{animation:punch .6s cubic-bezier(.2,1.8,.4,1)}
+
 @keyframes punch{0%{transform:scale(.2) rotate(-12deg)}100%{transform:none}}
 #result .badge{animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.08);text-shadow:0 0 60px var(--c),0 0 12px #fff}}
@@ -241,6 +263,36 @@ input:focus{border-color:var(--accent)}
 <!-- draw overlay -->
 <div class="ov" id="draw">
   <div id="rays"></div>
+  <div id="burst"></div>
+  <div id="roll"><div id="spot"></div><div id="mini"><span id="mNo"></span></div>
+    <svg id="cat" viewBox="0 0 400 360" aria-hidden="true">
+      <g id="catTail"><path d="M285 300q62-8 56-74" stroke="#f7b955" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M338 250l10-2M334 272l12 2" stroke="#e0913a" stroke-width="7" stroke-linecap="round"/></g>
+      <ellipse cx="200" cy="262" rx="92" ry="78" fill="#f7b955"/><ellipse cx="200" cy="276" rx="56" ry="52" fill="#fff3dd"/>
+      <g id="catHead">
+        <path d="M128 92L138 30 188 70Z" fill="#f7b955"/><path d="M143 78l3-30 24 20Z" fill="#ffb3c1"/>
+        <path d="M272 92L262 30 212 70Z" fill="#f7b955"/><path d="M257 78l-3-30-24 20Z" fill="#ffb3c1"/>
+        <ellipse cx="200" cy="125" rx="88" ry="74" fill="#f7b955"/>
+        <path d="M200 54v22M180 58l4 18M220 58l-4 18" stroke="#e0913a" stroke-width="8" stroke-linecap="round"/>
+        <ellipse cx="200" cy="152" rx="36" ry="25" fill="#fff3dd"/>
+        <ellipse cx="138" cy="152" rx="13" ry="8" fill="#ff9fb0" opacity=".65"/><ellipse cx="262" cy="152" rx="13" ry="8" fill="#ff9fb0" opacity=".65"/>
+        <g class="eA"><circle cx="165" cy="122" r="12" fill="#3b2a20"/><circle cx="235" cy="122" r="12" fill="#3b2a20"/><circle cx="169" cy="117" r="4.5" fill="#fff"/><circle cx="239" cy="117" r="4.5" fill="#fff"/>
+          <path d="M146 98l32 9M254 98l-32 9" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/></g>
+        <g class="eB"><path d="M151 127q14-18 28 0M221 127q14-18 28 0" stroke="#3b2a20" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+        <path d="M193 140h14l-7 8z" fill="#ff8fa3"/>
+        <path d="M200 148q-10 13-21 2M200 148q10 13 21 2" stroke="#3b2a20" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M150 150l-42-8M150 160l-42 6M250 150l42-8M250 160l42 6" stroke="#3b2a20" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      </g>
+      <g id="drum">
+        <rect x="108" y="268" width="184" height="66" rx="10" fill="#e5484d"/>
+        <path d="M120 278l24 48 24-48 24 48 24-48 24 48 24-48" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linejoin="round"/>
+        <rect x="104" y="326" width="192" height="14" rx="7" fill="#f2c14e"/>
+        <ellipse cx="200" cy="268" rx="96" ry="22" fill="#f2c14e"/><ellipse cx="200" cy="266" rx="88" ry="17" fill="#fffdf5"/>
+      </g>
+      <path d="M128 215q-16 14-3 30M272 215q16 14 3 30" stroke="#eda640" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <g id="stL"><path d="M125 245L185 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="185" cy="262" r="8" fill="#f0c592"/><circle cx="125" cy="245" r="15" fill="#eda640"/></g>
+      <g id="stR"><path d="M275 245L215 262" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><circle cx="215" cy="262" r="8" fill="#f0c592"/><circle cx="275" cy="245" r="15" fill="#eda640"/></g>
+    </svg>
+  </div>
   <button class="ibtn" id="closeDraw" aria-label="닫기">✕</button>
   <div id="peel">
     <div id="hint">쿠지를 오픈합니다<small>모서리를 잡고 스티커처럼 벗겨주세요</small></div>
@@ -505,14 +557,69 @@ function finishPeel() {     // 놓으면 끝까지 휙 벗겨지고 껍질이 �
     flapWrap.style.transform = `translate(${u[0] * 220}px,${u[1] * 220 + 160}px) rotate(${u[0] * 25}deg)`;
     flapWrap.style.opacity = 0;
     setTimeout(() => { flapWrap.style.cssText = ''; flapWrap.style.display = 'none'; }, 520);
-    later(() => {            // 뒤집힌 확인권은 아직 흐릿 → 두구두구두구 → 짠!
-      const ROLL = 1900, h = $('hint');
-      $('slip').classList.add('on', 'blur');
-      h.className = 'roll'; h.textContent = '🥁 두구두구두구…';
-      drumroll(ROLL);
-      later(() => { $('slip').classList.remove('blur'); crash(); reveal(); }, 650 + ROLL);
-    }, 260);
+    later(suspense, 200);
   });
+}
+/* --- 두구두구 무대: 고양이가 드럼을 치고, 작은 쿠지가 박자에 맞춰 튀다가 → 짜잔! --- */
+function rollTimes(ms) {      // 점점 빨라지는 타격 시각(초). 마지막에 한 박 쉰다
+  const T = ms / 1000 - .3, a = [];
+  for (let t = 0; t < T;) { a.push(t); t += .18 - .135 * (t / T); }
+  return a;
+}
+function suspense() {
+  const ROLL = 2600, IN = 600, hits = rollTimes(ROLL), cat = $('cat'), mini = $('mini'), slip = $('slip');
+  const set = (id, v) => $(id).setAttribute('transform', v);
+  $('hint').style.visibility = 'hidden';
+  big.classList.add('gone');
+  $('mNo').textContent = $('cNo').textContent;
+  cat.classList.remove('happy', 'bye'); mini.style.cssText = '';
+  $('roll').className = 'on';
+  drumroll(hits, IN);
+  const t0 = performance.now() + IN;
+  let last = -1, live = true;
+  (function frame(now) {
+    if (!live || cur < 0) return;
+    const t = (now - t0) / 1000, k = Math.max(0, Math.min(1, t / (ROLL / 1000)));
+    let i = -1; while (i + 1 < hits.length && hits[i + 1] <= t) i++;
+    const wind = t > hits[hits.length - 1] + .1;            // 마지막 타격 뒤: 두 팔 번쩍 (짜잔 직전의 '쉼')
+    const ang = h => {                                      // h번 손의 스틱 각도(0 = 타격)
+      if (wind) return -80;
+      let a = -1, b = -1;
+      for (let j = i; j >= 0; j--) if (j % 2 === h) { a = j; break; }
+      for (let j = i + 1; j < hits.length; j++) if (j % 2 === h) { b = j; break; }
+      if (a < 0) return -46;
+      const span = b < 0 ? .3 : hits[b] - hits[a], p = Math.min(b < 0 ? .5 : 1, (t - hits[a]) / span);
+      return -Math.min(58, 20 + span * 120) * Math.sin(Math.PI * p);
+    };
+    const e = i < 0 ? 9 : t - hits[i], punch = Math.exp(-e * 22), side = i % 2 ? 1 : -1;
+    set('stL', `rotate(${ang(0)} 125 245)`); set('stR', `rotate(${-ang(1)} 275 245)`);
+    set('drum', `translate(0 ${punch * 5})`);
+    set('catHead', wind ? 'translate(0 -8) rotate(0)' : `translate(0 ${punch * 6}) rotate(${side * 3 * punch} 200 190)`);
+    set('catTail', `rotate(${Math.sin(t * 9) * 12} 285 300)`);
+    if (i !== last && i >= 0) {
+      last = i;
+      const r = cat.getBoundingClientRect(), u = r.width / 400;
+      sparks(r.left + (i % 2 ? 215 : 185) * u, r.top + 262 * u, 4, ['#ffffff', '#ffe27a'], 4 + 3 * k, .25);
+    }
+    const gap = i < 0 ? 1 : (i + 1 < hits.length ? hits[i + 1] - hits[i] : .2), ph = Math.min(1, e / gap);
+    mini.style.transform = wind ? 'translateY(8px) scale(1.14,.76)'
+      : `translateY(${-(10 + 28 * k) * Math.sin(Math.PI * ph)}px) rotate(${side * (4 + 6 * k)}deg) scale(${1 + .12 * k})`;
+    requestAnimationFrame(frame);
+  })(performance.now());
+  later(() => {               // 짜잔! 작은 쿠지가 화면 가운데로 커지면서 공개
+    live = false;
+    const m = mini.getBoundingClientRect(), p = pan.getBoundingClientRect();
+    slip.style.setProperty('--sx', (m.left + m.width / 2 - p.left - p.width / 2) + 'px');
+    slip.style.setProperty('--sy', (m.top + m.height / 2 - p.top - p.height / 2) + 'px');
+    slip.style.setProperty('--sc', m.width / p.width);
+    mini.style.opacity = 0;
+    set('stL', 'rotate(6 125 245)'); set('stR', 'rotate(-6 275 245)'); set('drum', 'translate(0 7)'); set('catHead', 'translate(0 4)');
+    cat.classList.add('happy');
+    slip.classList.add('on');
+    const b = $('burst'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+    flash(); crash(); reveal();
+    later(() => cat.classList.add('bye'), 700);
+  }, IN + ROLL);
 }
 let nbuf = null;
 function rip(v = .12) {     // 종이 찢기는 소리 (필터 건 노이즈)
@@ -536,15 +643,18 @@ function thump(at, f0, f1, dur, vol) {
   g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
   o.connect(g).connect(a.destination); o.start(at); o.stop(at + dur + .02);
 }
-function drumroll(ms) {     // 점점 빨라지고 커지는 스네어 롤
+function drumroll(hits, delay = 0) {   // 스네어 롤 + 올라가는 음
   if (!S.cfg.sound) return; const a = audio(); if (!a) return; rip(0.0001);
-  const t0 = a.currentTime + .65, end = t0 + ms / 1000;
-  for (let t = t0, i = 0; t < end; i++) {
-    const k = (t - t0) / (end - t0), v = .07 + .2 * k * k;
-    noise(t, .07, i % 2 ? v * .8 : v, 'bandpass', 2400);
-    thump(t, 210, 150, .06, v * .9);
-    t += .1 - .062 * k;
-  }
+  const t0 = a.currentTime + delay / 1000, end = t0 + hits[hits.length - 1];
+  hits.forEach((h, i) => {
+    const k = h / hits[hits.length - 1], v = .09 + .2 * k * k;
+    noise(t0 + h, .08, i % 2 ? v * .8 : v, 'bandpass', 2400);
+    thump(t0 + h, 210, 150, .07, v * .9);
+  });
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(880, end);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.1, end); g.gain.setValueAtTime(.0001, end + .02);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(end + .05);
 }
 function crash() {          // 짠! 심벌 + 킥
   if (!S.cfg.sound) return; const a = audio(); if (!a) return;
@@ -560,7 +670,7 @@ function reveal() {
   $('closeDraw').style.display = 'none'; $('hint').style.visibility = 'hidden';
   celebrate(g.color, rank);
   setTimeout(() => {
-    $('peel').style.display = 'none';
+    $('peel').style.display = 'none'; $('roll').className = '';
     const r = $('result'); r.style.setProperty('--c', g.color);
     $('rCong').textContent = id === 'blank' ? '아쉬워요…' : '축하합니다!';
     $('rBadge').textContent = g.label;
@@ -577,7 +687,7 @@ $('rOk').onclick = closeDraw;
 const fx = $('fx'), cx = fx.getContext('2d');
 let parts = [], raf = 0, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-function stopFx() { timers.forEach(clearTimeout); timers = []; parts = []; $('rays').className = ''; big.classList.remove('glow'); }
+function stopFx() { timers.forEach(clearTimeout); timers = []; parts = []; $('rays').className = ''; $('roll').className = ''; big.classList.remove('glow', 'gone'); }
 function sizeFx() { const d = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * d; fx.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener('resize', sizeFx); sizeFx();
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -594,6 +704,11 @@ function sparks(x, y, n, colors, pow, grav = .12) {
     const a = rnd(0, 6.283), v = rnd(.15, 1) * pow;
     parts.push({k: 's', x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: rnd(2.5, 5.5), c: colors[i % colors.length], life: 1, d: rnd(.01, .022), g: grav});
   }
+  kick();
+}
+function inward(X, Y) {       // 카드 쪽으로 빨려드는 빛줄기
+  const a = rnd(0, 6.283), dist = rnd(300, 640), v = rnd(10, 18), x = X + Math.cos(a) * dist, y = Y + Math.sin(a) * dist;
+  parts.push({k: 's', x, y, px: x, py: y, vx: -Math.cos(a) * v, vy: -Math.sin(a) * v, s: rnd(1.5, 3.5), c: ['#ffffff', '#ffe9a0', '#ffd76a'][Math.random() * 3 | 0], life: 1, d: v / dist * 1.6, g: 0});
   kick();
 }
 function ring(x, y, color, speed = 16, width = 10) { parts.push({k: 'r', x, y, r: 10, v: speed, w: width, c: color, life: 1, d: .022}); kick(); }
@@ -647,7 +762,7 @@ function celebrate(color, rank) {
   const cols = [color, '#ffffff', '#ffe27a', color], rays = $('rays');
   rays.style.setProperty('--c', color); big.classList.add('glow');
   ring(X, Y, color); sparks(X, Y, 70, cols, 13);
-  if (rank >= 3) { confetti(X, Y, 50, cols, 12); rays.className = 'on'; [523, 659].forEach((f, k) => later(() => beep(f, .2, 'triangle', .14), k * 110)); return; }
+  if (rank >= 3) { confetti(X, Y, 110, cols, 15); rays.className = 'on'; later(() => rocket(W * .3, cols), 200); later(() => rocket(W * .7, cols), 480); [523, 659].forEach((f, k) => later(() => beep(f, .2, 'triangle', .14), k * 110)); return; }
   rays.className = rank === 0 ? 'on top' : 'on';
   later(() => ring(X, Y, '#fff', 20, 6), 120);
   confetti(X, Y, rank === 0 ? 200 : 120 - rank * 20, cols, 20 - rank * 3);
