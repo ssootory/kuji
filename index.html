@@ -122,6 +122,12 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowr
 /* 뜯어낸 종이 뒷면 = 당첨 확인권 */
 .sf{position:absolute;inset:0;background:#fbfaf6;color:#2a2733;display:flex;flex-direction:column;overflow:hidden}
 .sf.mir{transform:scaleX(-1)}
+.sf.mir>*,#slip.blur>*{filter:blur(20px) grayscale(1)}
+#slip>*{transition:filter .18s}
+#slip.blur{animation:flip .65s cubic-bezier(.2,1.3,.4,1),rumble .09s .65s linear infinite}
+@keyframes rumble{0%{transform:translate(-3px,2px) rotate(-.6deg)}50%{transform:translate(3px,-2px) rotate(.6deg)}100%{transform:translate(-2px,-3px) rotate(-.3deg)}}
+#hint.roll{font-size:34px;animation:pulseT .18s ease-in-out infinite alternate}
+@keyframes pulseT{to{transform:scale(1.08)}}
 .sf .sfb{flex:none;height:20%;background:#1f8fa6;color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:3px;font-size:min(2.2vw,2.8vh)}
 .sf .sfm{flex:1;display:flex;align-items:center;justify-content:center;gap:4%;min-height:0}
 .sf .lb{font-size:min(12vw,15vh);font-weight:900;color:var(--c);line-height:1;letter-spacing:-2px;white-space:nowrap}
@@ -203,7 +209,7 @@ input:focus{border-color:var(--accent)}
 #peel,#result{position:relative;z-index:1}
 #big.glow #slip{animation:flip .65s cubic-bezier(.2,1.3,.4,1),glow 1s .65s ease-in-out infinite alternate}
 @keyframes glow{from{box-shadow:0 0 0 5px var(--c),0 0 30px var(--c)}to{box-shadow:0 0 0 5px var(--c),0 0 110px 24px var(--c)}}
-#big.glow #slip .lb{animation:punch .6s .35s cubic-bezier(.2,1.8,.4,1) backwards}
+#big.glow #slip .lb{animation:punch .6s cubic-bezier(.2,1.8,.4,1)}
 @keyframes punch{0%{transform:scale(.2) rotate(-12deg)}100%{transform:none}}
 #result .badge{animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.08);text-shadow:0 0 60px var(--c),0 0 12px #fff}}
@@ -389,6 +395,7 @@ $('board').addEventListener('click', e => {
 });
 
 /* ================= draw ================= */
+const HINT = '쿠지를 오픈합니다<small>들린 모서리를 잡고 벗겨주세요</small>';
 let cur = -1, revealed = false, dragging = false, busy = false, moved = 0;
 let C = null, P = null, grab = null, peeled = 0, idleRaf = 0, lastRip = 0;
 const big = $('big'), pan = $('pan'), cover = $('cover'), flap = $('flap'), flapWrap = $('flapWrap');
@@ -401,7 +408,8 @@ function openDraw(i) {
   document.querySelectorAll('.sf .lb').forEach(e => e.textContent = g.label);
   document.querySelectorAll('.sf .cg').forEach(e => e.textContent = blank ? '아쉬워요…' : '축하합니다!');
   document.querySelectorAll('.sf .sfe').forEach(e => e.textContent = g.name || '상품 교환 시 이 화면을 보여주세요');
-  $('slip').classList.remove('on'); flapWrap.style.cssText = '';
+  $('slip').className = 'sf'; flapWrap.style.cssText = '';
+  $('hint').className = ''; $('hint').innerHTML = HINT;
   $('cNo').textContent = 'No.' + (i + 1);
   $('peel').style.display = ''; $('result').classList.remove('on');
   $('closeDraw').style.display = '';
@@ -453,7 +461,7 @@ const local = e => { const r = pan.getBoundingClientRect(); return [e.clientX - 
 big.addEventListener('pointerdown', e => {
   if (revealed || busy) return;
   const W = pan.clientWidth, H = pan.clientHeight, g = local(e);
-  C = [g[0] < W / 2 ? 0 : W, g[1] < H / 2 ? 0 : H];
+  C = [0, H];   // 들려 있는 왼쪽 아래 모서리에서만 벗겨진다
   grab = g; P = C; dragging = true; moved = 0;
   cancelAnimationFrame(idleRaf);
   try { big.setPointerCapture(e.pointerId); } catch (err) {}
@@ -462,9 +470,9 @@ big.addEventListener('pointerdown', e => {
 big.addEventListener('pointermove', e => {
   if (!dragging) return;
   const W = pan.clientWidth, H = pan.clientHeight, q = local(e), before = peeled;
-  const ix = C[0] ? -1 : 1, iy = C[1] ? -1 : 1;   // 모서리에서 안쪽 방향
   moved = Math.hypot(q[0] - grab[0], q[1] - grab[1]);
-  P = [C[0] + (q[0] - grab[0]) * 1.5 + ix * H * .2, C[1] + (q[1] - grab[1]) * 1.5 + iy * H * .16];
+  // 안쪽(오른쪽·위)으로만 당겨진다
+  P = [Math.max(10, (q[0] - grab[0]) * 1.5 + H * .2), H - Math.max(8, (grab[1] - q[1]) * 1.5 + H * .16)];
   setPeel(C, P);
   const now = performance.now();
   if (peeled > before + .004 && now - lastRip > 45) { lastRip = now; rip(.1 + Math.min(.15, (peeled - before) * 3)); }
@@ -486,7 +494,7 @@ function glide(from, to, dur, ease, done) {
   })(t0);
 }
 function finishPeel() {     // 놓으면 끝까지 휙 벗겨지고 껍질이 날아간다
-  busy = true;
+  busy = true; $('closeDraw').style.display = 'none';
   const W = pan.clientWidth, H = pan.clientHeight, d = Math.hypot(P[0] - C[0], P[1] - C[1]);
   const u = [(P[0] - C[0]) / d, (P[1] - C[1]) / d];
   const far = Math.max(...[[0, 0], [W, 0], [W, H], [0, H]].map(q => (q[0] - C[0]) * u[0] + (q[1] - C[1]) * u[1]));
@@ -497,18 +505,51 @@ function finishPeel() {     // 놓으면 끝까지 휙 벗겨지고 껍질이 �
     flapWrap.style.transform = `translate(${u[0] * 220}px,${u[1] * 220 + 160}px) rotate(${u[0] * 25}deg)`;
     flapWrap.style.opacity = 0;
     setTimeout(() => { flapWrap.style.cssText = ''; flapWrap.style.display = 'none'; }, 520);
-    setTimeout(() => { $('slip').classList.add('on'); reveal(); }, 260);
+    later(() => {            // 뒤집힌 확인권은 아직 흐릿 → 두구두구두구 → 짠!
+      const ROLL = 1900, h = $('hint');
+      $('slip').classList.add('on', 'blur');
+      h.className = 'roll'; h.textContent = '🥁 두구두구두구…';
+      drumroll(ROLL);
+      later(() => { $('slip').classList.remove('blur'); crash(); reveal(); }, 650 + ROLL);
+    }, 260);
   });
 }
 let nbuf = null;
 function rip(v = .12) {     // 종이 찢기는 소리 (필터 건 노이즈)
   if (!S.cfg.sound) return; const a = audio(); if (!a) return;
-  if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * .2, a.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 1.5, a.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   src.buffer = nbuf; src.playbackRate.value = rnd(.7, 1.5);
   f.type = 'bandpass'; f.frequency.value = rnd(1800, 4200); f.Q.value = .8;
   g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .08);
-  src.connect(f).connect(g).connect(a.destination); src.start(); src.stop(a.currentTime + .09);
+  src.connect(f).connect(g).connect(a.destination); src.start(0, rnd(0, 1)); src.stop(a.currentTime + .09);
+}
+function noise(at, dur, vol, type, freq) {
+  const a = actx, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = nbuf; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+  src.connect(f).connect(g).connect(a.destination); src.start(at, rnd(0, .2)); src.stop(at + dur + .02);
+}
+function thump(at, f0, f1, dur, vol) {
+  const a = actx, o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+  o.connect(g).connect(a.destination); o.start(at); o.stop(at + dur + .02);
+}
+function drumroll(ms) {     // 점점 빨라지고 커지는 스네어 롤
+  if (!S.cfg.sound) return; const a = audio(); if (!a) return; rip(0.0001);
+  const t0 = a.currentTime + .65, end = t0 + ms / 1000;
+  for (let t = t0, i = 0; t < end; i++) {
+    const k = (t - t0) / (end - t0), v = .07 + .2 * k * k;
+    noise(t, .07, i % 2 ? v * .8 : v, 'bandpass', 2400);
+    thump(t, 210, 150, .06, v * .9);
+    t += .1 - .062 * k;
+  }
+}
+function crash() {          // 짠! 심벌 + 킥
+  if (!S.cfg.sound) return; const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  noise(t, 1.3, .3, 'highpass', 5200); noise(t, .25, .3, 'bandpass', 1800); thump(t, 140, 45, .35, .5);
 }
 function reveal() {
   if (revealed) return; revealed = true;
