@@ -1,0 +1,9 @@
+{
+  "name": "우리끼리 쿠지",
+  "short_name": "쿠지",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12102a",
+  "theme_color": "#12102a"
+}
